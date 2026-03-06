@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>东京 → 郑州 徒步</title>
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:black;
+}
+
+#map{
+height:100vh;
+}
+
+#panel{
+position:fixed;
+bottom:0;
+width:100%;
+background:rgba(0,0,0,0.7);
+color:white;
+padding:15px;
+box-sizing:border-box;
+}
+
+#progressbar{
+height:8px;
+background:#444;
+border-radius:5px;
+margin-top:10px;
+}
+
+#progress{
+height:8px;
+background:#00ff88;
+border-radius:5px;
+width:0%;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="map"></div>
+
+<div id="panel">
+
+<div id="date"></div>
+<div id="distance"></div>
+<div id="days"></div>
+
+<div id="progressbar">
+<div id="progress"></div>
+</div>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+var tokyo=[35.6762,139.6503];
+var zhengzhou=[34.7473,113.6249];
+
+var map=L.map('map',{zoomControl:false}).setView([36,125],5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+var route=L.polyline([tokyo,zhengzhou],{color:'#00ff88',weight:4}).addTo(map);
+
+var walker=L.marker(tokyo).addTo(map);
+
+var start=new Date("2026-03-06");
+var end=new Date("2026-04-06");
+
+var totalDistance=2100;
+
+function update(){
+
+var now=new Date();
+
+var totalTime=end-start;
+var passed=now-start;
+
+if(passed<0)passed=0;
+if(passed>totalTime)passed=totalTime;
+
+var p=passed/totalTime;
+
+var lat=tokyo[0]+(zhengzhou[0]-tokyo[0])*p;
+var lng=tokyo[1]+(zhengzhou[1]-tokyo[1])*p;
+
+walker.setLatLng([lat,lng]);
+
+var remainDist=Math.round(totalDistance*(1-p));
+var remainDays=Math.ceil((end-now)/86400000);
+
+document.getElementById("date").innerHTML="时间："+now.toLocaleString();
+
+document.getElementById("distance").innerHTML="剩余距离："+remainDist+" km";
+
+document.getElementById("days").innerHTML="剩余天数："+remainDays+" 天";
+
+document.getElementById("progress").style.width=(p*100)+"%";
+
+}
+
+update();
+
+setInterval(update,1000);
+
+</script>
+
+</body>
+</html>
